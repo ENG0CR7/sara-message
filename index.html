@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💌 رسالة حب</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<style>
+:root{--bg-base:#231f26;--bg-rgb:35,31,38;--gold:#c9b59c;--gold-rgb:201,181,156;--gold-light:#e2ceb5;--rose:#b8929e;--rose-rgb:184,146,158;--rose-light:#e0bac6;--rose-dark:#86606c;--rose-dark-rgb:134,96,108;--text:#ede7e3;--text-rgb:237,231,227;--text-dim:#b1aba7;--card-bg:rgba(55,51,58,.88);--input-bg:rgba(65,61,68,.55);--input-bg-focus:rgba(80,76,83,.75);--card-border:rgba(201,181,156,.24);--input-border:rgba(201,181,156,.28);--error:#e8a8b0;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{font-family:'Cairo',sans-serif;background-color:var(--bg-base);color:var(--text);min-height:100vh;overflow-x:hidden;background-size:cover;background-position:center;background-attachment:fixed;}
+#app{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;position:relative;}
+.card{width:100%;max-width:620px;background:var(--card-bg);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid var(--card-border);border-radius:28px;padding:32px 26px;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 80px rgba(var(--gold-rgb),.08),inset 0 1px 0 rgba(255,255,255,.04);position:relative;z-index:1;animation:cardIn .8s cubic-bezier(.22,1,.36,1) both;}
+@keyframes cardIn{from{opacity:0;transform:translateY(30px) scale(.97);}to{opacity:1;transform:translateY(0) scale(1);}}
+.card::before{content:'';position:absolute;top:0;right:0;left:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),var(--gold-light),var(--gold),transparent);border-radius:28px 28px 0 0;}
+.header{text-align:center;margin-bottom:22px;}
+.heart{font-size:1.9rem;display:inline-block;animation:beat 1.8s infinite;filter:drop-shadow(0 0 16px rgba(var(--gold-rgb),.7));}
+@keyframes beat{0%,100%{transform:scale(1);}12%{transform:scale(1.18);}24%{transform:scale(1);}36%{transform:scale(1.1);}48%{transform:scale(1);}}
+.header h1{font-family:'Amiri',serif;font-size:2.3rem;font-weight:700;margin-top:4px;color:var(--text);line-height:1.3;display:inline-block;}
+@supports (-webkit-background-clip:text){.header h1{background:linear-gradient(135deg,var(--text) 20%,var(--gold-light) 80%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;}}
+.sub{color:var(--gold);font-size:.82rem;margin-top:8px;letter-spacing:2px;font-weight:400;}
+.progress{display:flex;gap:8px;justify-content:center;margin-bottom:22px;height:10px;}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(var(--gold-rgb),.18);transition:.35s cubic-bezier(.22,1,.36,1);}
+.dot.done{background:var(--rose);box-shadow:0 0 10px rgba(var(--rose-rgb),.6);}
+.dot.active{background:var(--gold);width:28px;border-radius:5px;box-shadow:0 0 16px rgba(var(--gold-rgb),.9),0 0 4px rgba(var(--gold-rgb),1);}
+.content{min-height:280px;transition:opacity .28s ease;}
+.fade-up{animation:fadeUp .5s cubic-bezier(.22,1,.36,1) both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.para-text{font-family:'Amiri',serif;font-size:1.4rem;line-height:2.05;text-align:center;white-space:pre-line;text-shadow:0 2px 24px rgba(var(--gold-rgb),.22),0 0 8px rgba(var(--gold-rgb),.1);padding:6px 4px;min-height:1.4em;color:var(--text);}
+.cursor{display:inline-block;width:2px;height:1.1em;background:linear-gradient(to bottom,var(--gold),var(--gold-light));vertical-align:middle;margin-right:2px;animation:blink 1s infinite;box-shadow:0 0 8px rgba(var(--gold-rgb),.8);border-radius:2px;}
+@keyframes blink{0%,50%{opacity:1;}51%,100%{opacity:0;}}
+.skip-btn{display:block;margin:16px auto 0;padding:8px 18px;border-radius:50px;border:1px solid var(--input-border);background:rgba(var(--gold-rgb),.08);color:var(--gold-light);font-family:inherit;font-size:.83rem;cursor:pointer;transition:.25s;}
+.skip-btn:hover{background:rgba(var(--gold-rgb),.18);border-color:var(--gold);}
+.skip-btn:disabled{opacity:.5;cursor:not-allowed;}
+.input-form{margin-top:24px;}
+.input-prompt{font-size:.95rem;color:var(--gold-light);text-align:center;margin-bottom:12px;line-height:1.7;font-weight:400;}
+.question-box{background:linear-gradient(135deg,rgba(var(--gold-rgb),.1),rgba(var(--rose-rgb),.06));border:1px solid rgba(var(--gold-rgb),.28);border-radius:16px;padding:16px 18px;margin-bottom:14px;text-align:center;position:relative;animation:fadeUp .5s .1s cubic-bezier(.22,1,.36,1) both;}
+.question-box::before{content:'❓';position:absolute;top:-12px;right:14px;background:var(--bg-base);padding:0 8px;font-size:1rem;border-radius:50%;}
+.question-label{font-size:.75rem;color:var(--gold);margin-bottom:8px;letter-spacing:1.5px;font-weight:600;}
+.question-text{font-family:'Amiri',serif;font-size:1.18rem;color:var(--gold-light);line-height:1.85;white-space:pre-line;text-shadow:0 1px 12px rgba(var(--gold-rgb),.25);}
+.input-box{width:100%;font-family:inherit;font-size:1rem;line-height:1.8;padding:14px 16px;border-radius:14px;border:1.5px solid var(--input-border);background:var(--input-bg);color:var(--text);resize:vertical;min-height:80px;outline:none;transition:.25s;}
+.input-box:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(var(--gold-rgb),.15);background:var(--input-bg-focus);}
+.input-box::placeholder{color:rgba(var(--text-rgb),.45);}
+.submit-btn{margin-top:12px;width:100%;font-family:inherit;font-size:1.05rem;font-weight:700;padding:14px;border-radius:14px;border:none;cursor:pointer;background:linear-gradient(135deg,var(--rose-dark),var(--rose));color:#fff;box-shadow:0 10px 30px rgba(var(--rose-dark-rgb),.45);transition:.25s cubic-bezier(.22,1,.36,1);letter-spacing:.5px;}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(var(--rose-dark-rgb),.6);filter:brightness(1.08);}
+.submit-btn:active{transform:translateY(0) scale(.99);}
+.submit-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.error-msg{color:var(--error);font-size:.9rem;text-align:center;margin-top:8px;min-height:0;opacity:0;transition:.3s;}
+.error-msg.show{opacity:1;}
+.final-icon{font-size:2.6rem;margin-bottom:8px;display:inline-block;animation:beat 1.8s infinite;filter:drop-shadow(0 0 16px rgba(var(--gold-rgb),.7));}
+.final-box{text-align:center;}
+.final-box h2{font-family:'Amiri',serif;font-size:1.75rem;margin-bottom:10px;line-height:1.5;color:var(--text);}
+.email-status{font-size:.85rem;margin:12px auto;text-align:center;min-height:1.2em;color:var(--text-dim);transition:.3s;max-width:400px;}
+.email-status.sending{color:var(--gold-light);}
+.email-status.success{color:#8bc34a;}
+.email-status.error{color:var(--error);}
+.answers-recap{margin:18px 0;padding:18px;background:rgba(var(--gold-rgb),.05);border:1px solid rgba(var(--gold-rgb),.2);border-radius:16px;text-align:right;animation:fadeUp .5s cubic-bezier(.22,1,.36,1) both;}
+.answers-recap h3{font-family:'Amiri',serif;font-size:1.15rem;color:var(--gold-light);margin-bottom:14px;text-align:center;letter-spacing:.5px;}
+.answer-item{padding:12px 14px;background:rgba(var(--bg-rgb),.55);border-radius:12px;margin-bottom:10px;border-right:3px solid var(--gold);transition:.25s;}
+.answer-item:last-child{margin-bottom:0;}
+.answer-item:hover{background:rgba(var(--bg-rgb),.75);}
+.answer-q{font-size:.82rem;color:var(--gold);margin-bottom:6px;font-weight:600;line-height:1.6;}
+.answer-q::before{content:'💬 ';opacity:.8;}
+.answer-a{font-family:'Amiri',serif;font-size:1.08rem;color:var(--text);line-height:1.75;white-space:pre-line;word-break:break-word;}
+.reply-card{margin:16px 0;padding:20px;background:linear-gradient(135deg,rgba(var(--rose-dark-rgb),.28),rgba(var(--gold-rgb),.12));border:1px solid var(--card-border);border-radius:18px;text-align:right;}
+.reply-text{font-family:'Amiri',serif;font-size:1.22rem;line-height:2;white-space:pre-line;word-break:break-word;color:var(--text);}
+.reply-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+.reply-actions button{flex:1;min-width:130px;font-family:inherit;font-size:.93rem;padding:12px;border-radius:12px;cursor:pointer;transition:.25s;border:1.5px solid var(--input-border);background:var(--input-bg);color:var(--text);}
+.reply-actions button:hover{background:rgba(var(--gold-rgb),.18);border-color:var(--gold);transform:translateY(-1px);}
+.wa-btn{background:rgba(37,211,102,.15)!important;border-color:rgba(37,211,102,.35)!important;color:#fff!important;}
+.audio-ctrl{position:fixed;bottom:20px;left:20px;width:48px;height:48px;border-radius:50%;background:rgba(var(--rose-dark-rgb),.4);border:1px solid var(--card-border);color:var(--gold-light);font-size:1.25rem;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:5;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:.25s;box-shadow:0 6px 20px rgba(0,0,0,.5);}
+.audio-ctrl.show{display:flex;}
+.audio-ctrl:hover{background:rgba(var(--rose-dark-rgb),.65);transform:scale(1.08);border-color:var(--gold);}
+.password-box{margin-top:24px;text-align:center;}
+.password-prompt{font-family:'Amiri',serif;font-size:1.15rem;color:var(--gold-light);margin-bottom:18px;line-height:1.8;}
+.password-box .input-box{text-align:center;font-size:1.15rem;letter-spacing:2px;min-height:60px;}
+.congrats-overlay{position:fixed;inset:0;background:radial-gradient(circle at center,rgba(var(--rose-dark-rgb),.25),rgba(var(--bg-rgb),.98));z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden;animation:congratsIn .6s cubic-bezier(.22,1,.36,1) both;}
+.congrats-overlay.fade-out{animation:congratsOut .5s ease both;}
+@keyframes congratsIn{from{opacity:0;}to{opacity:1;}}
+@keyframes congratsOut{from{opacity:1;}to{opacity:0;}}
+.congrats-content{text-align:center;max-width:560px;position:relative;z-index:2;}
+.congrats-icon{font-size:4.5rem;margin-bottom:28px;display:inline-block;animation:beat 1.8s infinite;filter:drop-shadow(0 0 40px rgba(var(--gold-rgb),.85));}
+.congrats-text{font-family:'Amiri',serif;font-size:2.3rem;font-weight:700;line-height:1.55;color:var(--gold-light);text-shadow:0 4px 40px rgba(var(--gold-rgb),.5);margin-bottom:36px;background:linear-gradient(135deg,var(--text) 0%,var(--gold-light) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.congrats-btn{font-family:inherit;font-size:1.2rem;font-weight:700;padding:16px 52px;border-radius:50px;border:none;cursor:pointer;background:linear-gradient(135deg,var(--rose-dark),var(--rose));color:#fff;box-shadow:0 12px 40px rgba(var(--rose-dark-rgb),.6);transition:.25s cubic-bezier(.22,1,.36,1);letter-spacing:2px;}
+.congrats-btn:hover{transform:translateY(-3px) scale(1.03);filter:brightness(1.1);}
+.congrats-hearts{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1;}
+.congrats-hearts span{position:absolute;bottom:0;font-size:1.8rem;opacity:0;animation:floatUp 7s ease-in infinite;filter:drop-shadow(0 0 10px rgba(var(--gold-rgb),.5));}
+@keyframes floatUp{0%{transform:translateY(110vh) rotate(0deg);opacity:0;}10%{opacity:.75;}90%{opacity:.75;}100%{transform:translateY(-25vh) rotate(360deg);opacity:0;}}
+.toast{position:fixed;bottom:20px;right:20px;padding:12px 20px;background:linear-gradient(135deg,var(--rose-dark),var(--rose));color:#fff;border-radius:12px;font-size:.9rem;z-index:600;opacity:0;transform:translateY(20px);transition:.3s cubic-bezier(.22,1,.36,1);box-shadow:0 10px 30px rgba(var(--rose-dark-rgb),.5);max-width:calc(100vw - 40px);}
+.toast.show{opacity:1;transform:translateY(0);}
+.welcome-box{text-align:center;padding:20px 6px;}
+.welcome-box p{font-family:'Amiri',serif;font-size:1.2rem;color:var(--text-dim);line-height:2;margin-bottom:24px;}
+.welcome-box button{max-width:280px;margin:0 auto;}
+.loading-screen{text-align:center;padding:40px 20px;}
+@media(max-width:480px){
+  .card{padding:26px 18px;}
+  .header h1{font-size:1.9rem;}
+  .para-text{font-size:1.22rem;line-height:1.95;}
+  .question-text{font-size:1.08rem;}
+  .congrats-text{font-size:1.65rem;}
+  .congrats-icon{font-size:3.2rem;}
+  .congrats-btn{font-size:1.05rem;padding:14px 40px;}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<button class="audio-ctrl" id="audioBtn">🔇</button>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================
+   ⚙️ OneSignal App ID (نفسه في admin.html)
+   ===================================================== */
+const ONESIGNAL_APP_ID = 'os_v2_app_3a4siiekijdktkgb7mbgicynjgep47hmxilewteppvby72spu55qsx6liymb6yubpwadm73tx4letfismq2lpvaqx6rzyes4mgzktpi';
+
+/* =====================================================
+   📦 الإعدادات - admin.html بيعدّل الجزء ده أوتوماتيك
+   ===================================================== */
+/* __CONFIG_START__ */
+const DEFAULT_CONFIG = {"title":"ساره علاء","subtitle":"رسالة من القلب","password":"ساره","backgroundImage":"","colors":{"bg":"#231f26","accent":"#c9b59c","primary":"#b8929e","text":"#ede7e3"},"paragraphs":[{"text":"ساره...\n\nعايزك تعرفي حاجة، يمكن عمري ما قلتها لحد قبل كده. من يوم ما عرفتك وأنا حاسس إن في حاجة في حياتي اتغيرت، حاجة مش عارف أوصفها بالظبط، بس حاسس بيها. يمكن الكلام بينا قليل، يمكن الشهر كله بيعدي وأنا مستني اليوم اللي نتكلم فيه، بس الحقيقة إن أيامي كلها بتبقى مستنية اللحظة دي. لما بتيجي، بحس إن الدنيا كلها بتهدى، وإن الوقت بيقف شوية عشاني عشان أقدر أسمعك وأتكلم معاك.\n\nمش عارف إنتِ حاسة بده ولا لأ، بس أنا بحس. بحس إن كلامنا حتى لو قليل، بيبقى ليه وزن مختلف. كل كلمة بتقوليها بتفضل في وداني أيام، وبفتكرها لما أكون لوحدي، وببتسم من غير ما أحس.","question":"إيه اللي بتحسيه لما بنتكلم؟ يعني لما بييجي اليوم اللي نتكلم فيه، إيه أول حاجة بتيجي في بالك؟","song":"https://videotourl.com/audio/1797779433635-3c4e5a65-8fc1-4f83-afa9-e593b1ac4759.mp3","songName":"1797779433635-3c4e5a65-8fc1-4f83-afa9-e593b1ac4759.mp3"},{"text":"عايزك تعرفي إن أكتر حاجة خلاني متمسك بيكي ومصمم على كلامنا، إنك بنت محترمة. والله العظيم مش مجاملة، ده اللي أنا حاسه من جوّه. البنت اللي بتحافظ على نفسها، وبتحدد حدودها، وبتعرف تقول \"لأ\" في وقت المفروض تقول فيه \"لأ\"، دي البنت اللي تستاهل الواحد يستنى عشانها.","question":"إيه أكتر حاجة بتحسي إنها بتخليكي مختلفة عن غيرك؟","song":"https://videotourl.com/audio/1797779738973-e6538217-a70f-40e1-887e-25493878f732.mp3","songName":"1797779738973-e6538217-a70f-40e1-887e-25493878f732.mp3"},{"text":"ساره، أنا مش عايز أقولك كلام حلو وخلاص، أنا عايزك تعرفي الحقيقة. الحقيقة إنك من أجمل البنات اللي شفتهم في حياتي. والله مش عشان أقولك كلام يفرحك، بس أنا شايفك كده بجد. جمالك مش بس في شكلك، جمالك في حاجات كتير أوي.","question":"لو حد سألك \"إيه أكتر حاجة بتحبيها في نفسك؟\" هتقولي إيه؟","song":"https://videotourl.com/audio/1797780060262-5434bc76-309e-4ac2-9a95-c54dfc4de63f.mp3","songName":"1797780060262-5434bc76-309e-4ac2-9a95-c54dfc4de63f.mp3"},{"text":"وأخيراً يا ساره...\n\nأنا مش عايز منك حاجة، ومش عايز أضغط عليكي في حاجة. أنا عارف إن كلامنا قليل، وأنا راضي بده، بل ومبسوط بيه. لأني حاسس إن الكلام القليل ده أحسن من كلام كتير من غير إحساس.","question":"إيه أكتر حاجة نفسك تحققيها في حياتك؟","song":"https://videotourl.com/audio/1797780126063-28d0cfa9-3317-431c-bfde-5f25e0ad3aca.mp3","songName":"1797780126063-28d0cfa9-3317-431c-bfde-5f25e0ad3aca.mp3"}],"final":{"title":"دورك دلوقتي 💌","prompt":"اكتبيلي أي حاجة في بالك... أنا مستني أقراها 💗","placeholder":"اكتبي رسالتك هنا...","button":"أرسلي 💌","thanks":"وصلتني رسالتك 💗","emptyError":"اكتبي حاجة يا ساره 🥺"},"continuePrompt":"اكتبي أي حاجة عشان تكملي 💕","continuePlaceholder":"اكتبي هنا...","continueButton":"كملي 💕","continueEmptyError":"اكتبي حاجة الأول 🥺","typingSpeed":160,"whatsappNumber":""};
+/* __CONFIG_END__ */
+
+/* ============ Web3Forms ============ */
+const WEB3FORMS_ACCESS_KEY = 'cf72178b-f9b5-422e-ac20-f895a654a2a8';
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+
+/* ============ Helpers ============ */
+function $(id) { return document.getElementById(id); }
+function showToast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  return new Promise((resolve, reject) => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); resolve(); } catch(e) { reject(e); }
+    document.body.removeChild(ta);
+  });
+}
+
+/* ============ Colors ============ */
+function hexToRgbArr(hex) {
+  const h = (hex || '#000000').replace('#', '');
+  const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+  const num = parseInt(full, 16);
+  if (isNaN(num)) return [0, 0, 0];
+  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+}
+function hexToRgbStr(hex) { return hexToRgbArr(hex).join(', '); }
+function adjustColor(hex, amount) {
+  const [r, g, b] = hexToRgbArr(hex).map(v => Math.min(255, Math.max(0, v + amount)));
+  return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0');
+}
+function isValidHex(v) { return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(v); }
+function applyColors(colors) {
+  colors = colors || {};
+  const bg = isValidHex(colors.bg) ? colors.bg : DEFAULT_CONFIG.colors.bg;
+  const accent = isValidHex(colors.accent) ? colors.accent : DEFAULT_CONFIG.colors.accent;
+  const primary = isValidHex(colors.primary) ? colors.primary : DEFAULT_CONFIG.colors.primary;
+  const text = isValidHex(colors.text) ? colors.text : DEFAULT_CONFIG.colors.text;
+  const accentLight = adjustColor(accent, 25), roseLight = adjustColor(primary, 40);
+  const roseDark = adjustColor(primary, -50), cardBg = adjustColor(bg, 20);
+  const inputBg = adjustColor(bg, 30), inputBgFocus = adjustColor(bg, 45);
+  const textDim = adjustColor(text, -60);
+  const root = document.documentElement.style;
+  root.setProperty('--bg-base', bg);
+  root.setProperty('--bg-rgb', hexToRgbStr(bg));
+  root.setProperty('--gold', accent);
+  root.setProperty('--gold-rgb', hexToRgbStr(accent));
+  root.setProperty('--gold-light', accentLight);
+  root.setProperty('--rose', primary);
+  root.setProperty('--rose-rgb', hexToRgbStr(primary));
+  root.setProperty('--rose-light', roseLight);
+  root.setProperty('--rose-dark', roseDark);
+  root.setProperty('--rose-dark-rgb', hexToRgbStr(roseDark));
+  root.setProperty('--text', text);
+  root.setProperty('--text-rgb', hexToRgbStr(text));
+  root.setProperty('--text-dim', textDim);
+  root.setProperty('--card-bg', `rgba(${hexToRgbStr(cardBg)}, 0.88)`);
+  root.setProperty('--input-bg', `rgba(${hexToRgbStr(inputBg)}, 0.55)`);
+  root.setProperty('--input-bg-focus', `rgba(${hexToRgbStr(inputBgFocus)}, 0.75)`);
+  root.setProperty('--card-border', `rgba(${hexToRgbStr(accent)}, 0.24)`);
+  root.setProperty('--input-border', `rgba(${hexToRgbStr(accent)}, 0.28)`);
+}
+
+/* ============ Background ============ */
+function applyBackground(colors, bgImage) {
+  colors = colors || config.colors || DEFAULT_CONFIG.colors;
+  if (bgImage === undefined) bgImage = config.backgroundImage;
+  const bg = isValidHex(colors.bg) ? colors.bg : DEFAULT_CONFIG.colors.bg;
+  const bgRgb = hexToRgbStr(bg);
+  const bgImg = bgImage
+    ? `linear-gradient(rgba(${bgRgb}, .78), rgba(${bgRgb}, .9)), url('${bgImage}')`
+    : `linear-gradient(160deg, ${adjustColor(bg, 15)} 0%, ${bg} 50%, ${adjustColor(bg, -10)} 100%)`;
+  document.body.style.backgroundImage = bgImg;
+  document.body.style.backgroundSize = 'cover';
+  document.body.style.backgroundPosition = 'center';
+  document.body.style.backgroundAttachment = 'fixed';
+}
+
+/* ============ State ============ */
+const config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+let currentAudio = null, typingTimer = null, currentIndex = 0;
+let isTyping = false, typedEl = null, cursorEl = null, fullText = '';
+let hasStarted = false;
+let answers = [];
+let passwordStage = 0;
+let passwordPassed = false;
+
+/* ============ Audio ============ */
+function stopAudio() {
+  if (currentAudio) { currentAudio.pause(); currentAudio.src = ''; currentAudio = null; }
+  $('audioBtn').classList.remove('show');
+}
+function playSong(src) {
+  stopAudio();
+  if (!src) return;
+  try {
+    currentAudio = new Audio(src);
+    currentAudio.loop = true;
+    currentAudio.volume = 0.5;
+    const btn = $('audioBtn');
+    btn.classList.add('show');
+    btn.textContent = '🔇';
+    currentAudio.addEventListener('play', () => { btn.textContent = '🔊'; });
+    currentAudio.addEventListener('pause', () => { btn.textContent = '🔇'; });
+    currentAudio.play().catch(() => {});
+  } catch(e) {}
+}
+$('audioBtn').addEventListener('click', () => {
+  if (!currentAudio) return;
+  if (currentAudio.paused) currentAudio.play().catch(() => {});
+  else currentAudio.pause();
+});
+
+/* ============ OneSignal ============ */
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+OneSignalDeferred.push(async function(OneSignal) {
+  try {
+    await OneSignal.init({ appId: ONESIGNAL_APP_ID });
+  } catch(e) { console.warn('OneSignal init:', e); }
+});
+function requestNotifications() {
+  OneSignalDeferred.push(async function(OneSignal) {
+    try {
+      if (OneSignal.Notifications.permission !== 'granted') {
+        await OneSignal.Notifications.requestPermission();
+      }
+    } catch(e) {}
+  });
+}
+
+/* ============ Web3Forms Send ============ */
+async function sendSingleWeb3Message(subject, messageText, maxRetries = 2) {
+  const payload = {
+    access_key: WEB3FORMS_ACCESS_KEY,
+    subject: subject,
+    from_name: config.title || 'رسالة حب',
+    message: messageText,
+    reply_time: new Date().toLocaleString('ar-EG')
+  };
+  for (let attempt = 1; attempt <= maxRetries + 1; attempt++) {
+    try {
+      const res = await fetch(WEB3FORMS_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      let data = null;
+      try { data = await res.json(); } catch(e) {}
+      if (res.ok && data && data.success) return true;
+      if (attempt <= maxRetries) await new Promise(r => setTimeout(r, 2500));
+    } catch(e) {
+      if (attempt <= maxRetries) await new Promise(r => setTimeout(r, 2500));
+    }
+  }
+  return false;
+}
+
+async function sendAnswersToEmail(reply, statusEl) {
+  if (!statusEl) statusEl = $('emailStatus');
+  if (statusEl) { statusEl.innerHTML = '⏳ جاري إرسال إجاباتك...'; statusEl.className = 'email-status sending'; }
+  const senderName = config.title || '—';
+  let successCount = 0, failedItems = [];
+  for (let i = 0; i < answers.length; i++) {
+    const a = answers[i];
+    const subject = `💌 رد ${i + 1} من ${senderName}`;
+    const msg = `👤 الاسم: ${senderName}\n🕐 التاريخ: ${new Date().toLocaleString('ar-EG')}\n\n❓ السؤال ${i + 1}:\n${a.question}\n\n💬 الجواب:\n${a.answer}`;
+    if (statusEl) statusEl.innerHTML = `⏳ جاري إرسال السؤال ${i + 1} من ${answers.length + 1}...`;
+    const ok = await sendSingleWeb3Message(subject, msg, 2);
+    if (ok) successCount++; else failedItems.push(`السؤال ${i + 1}`);
+    await new Promise(r => setTimeout(r, 1500));
+  }
+  const finalSubject = `💌 الرسالة الأخيرة من ${senderName}`;
+  const finalMsg = `👤 الاسم: ${senderName}\n🕐 التاريخ: ${new Date().toLocaleString('ar-EG')}\n\n📩 رسالتها الأخيرة:\n${reply}`;
+  if (statusEl) statusEl.innerHTML = `⏳ جاري إرسال الرسالة الأخيرة...`;
+  const finalOk = await sendSingleWeb3Message(finalSubject, finalMsg, 3);
+  if (finalOk) successCount++; else failedItems.push('الرسالة الأخيرة');
+  const totalCount = answers.length + 1;
+  if (successCount === totalCount) {
+    if (statusEl) { statusEl.innerHTML = `✅ تم إرسال كل الرسايل (${successCount}/${totalCount}) بنجاح`; statusEl.className = 'email-status success'; }
+    showToast('✅ إجاباتك وصلت 💌');
+  } else {
+    if (statusEl) {
+      statusEl.innerHTML = `⚠️ تم إرسال ${successCount} من ${totalCount} — فشل: ${failedItems.join('، ')}`;
+      statusEl.className = 'email-status error';
+    }
+  }
+}
+
+/* ============ App Render ============ */
+const app = $('app');
+
+function renderApp() {
+  stopAudio();
+  clearInterval(typingTimer);
+  answers = [];
+  applyColors(config.colors);
+  applyBackground(config.colors);
+  document.title = '💌 ل' + config.title;
+  app.innerHTML = '';
+
+  if (config.password && config.password.trim() && !passwordPassed) {
+    renderPasswordScreen();
+    return;
+  }
+
+  const card = document.createElement('div');
+  card.className = 'card';
+  const header = document.createElement('div');
+  header.className = 'header';
+  header.innerHTML = `<div class="heart">💗</div><h1>${escapeHtml(config.title)}</h1><div class="sub">${escapeHtml(config.subtitle)}</div>`;
+  card.appendChild(header);
+
+  if (!hasStarted) {
+    const welcome = document.createElement('div');
+    welcome.className = 'welcome-box fade-up';
+    welcome.innerHTML = `<p>فيه رسالة صغيرة مستنياكي 💗</p><button class="submit-btn" id="startBtn">افتحي الرسالة 💌</button>`;
+    card.appendChild(welcome);
+    app.appendChild(card);
+    $('startBtn').addEventListener('click', () => {
+      requestNotifications();
+      hasStarted = true;
+      renderApp();
+    });
+    return;
+  }
+
+  const progress = document.createElement('div');
+  progress.className = 'progress';
+  progress.id = 'progress';
+  const content = document.createElement('div');
+  content.className = 'content';
+  content.id = 'content';
+  card.appendChild(progress);
+  card.appendChild(content);
+  app.appendChild(card);
+  currentIndex = 0;
+  showParagraph(0);
+}
+
+/* ============ Password Screen ============ */
+function renderPasswordScreen() {
+  stopAudio();
+  clearInterval(typingTimer);
+  applyColors(config.colors);
+  applyBackground(config.colors);
+  document.title = '💌 ل' + config.title;
+  app.innerHTML = '';
+
+  const card = document.createElement('div');
+  card.className = 'card';
+  const header = document.createElement('div');
+  header.className = 'header';
+  header.innerHTML = `<div class="heart">🔐</div><h1>${escapeHtml(config.title)}</h1><div class="sub">${escapeHtml(config.subtitle)}</div>`;
+  card.appendChild(header);
+
+  const pbox = document.createElement('div');
+  pbox.className = 'password-box fade-up';
+
+  const prompt = document.createElement('p');
+  prompt.className = 'password-prompt';
+  prompt.textContent = passwordStage === 0
+    ? 'اكتبي كلمة السر عشان تفتحي الرسالة 💗'
+    : 'دخليها تاني يا جميلة 😉';
+  pbox.appendChild(prompt);
+
+  const input = document.createElement('input');
+  input.type = 'password';
+  input.className = 'input-box';
+  input.placeholder = 'كلمة السر...';
+  input.dir = 'auto';
+  input.autocomplete = 'off';
+
+  const btn = document.createElement('button');
+  btn.className = 'submit-btn';
+  btn.textContent = 'افتحي 💌';
+
+  const err = document.createElement('div');
+  err.className = 'error-msg';
+
+  pbox.appendChild(input); pbox.appendChild(btn); pbox.appendChild(err);
+  card.appendChild(pbox);
+  app.appendChild(card);
+
+  const submit = () => {
+    if (btn.disabled) return;
+    const val = input.value.trim();
+    if (!val) { err.textContent = 'اكتبي كلمة السر 🥺'; err.classList.add('show'); input.focus(); return; }
+    if (val === config.password) {
+      btn.disabled = true;
+      requestNotifications();
+      if (passwordStage === 0) showCongratsScreen();
+      else { passwordPassed = true; hasStarted = true; renderApp(); }
+    } else {
+      err.textContent = 'كلمة السر غلط 🥺';
+      err.classList.add('show');
+      input.value = '';
+      input.focus();
+      if (navigator.vibrate) navigator.vibrate(100);
+    }
+  };
+  btn.addEventListener('click', submit);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+  setTimeout(() => input.focus(), 200);
+}
+
+/* ============ Congrats Screen ============ */
+function showCongratsScreen() {
+  const overlay = document.createElement('div');
+  overlay.className = 'congrats-overlay';
+  const hearts = document.createElement('div');
+  hearts.className = 'congrats-hearts';
+  const emojis = ['💗','💕','💖','💘','🤍','✨','💞','💝'];
+  for (let i = 0; i < 14; i++) {
+    const h = document.createElement('span');
+    h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    h.style.left = (Math.random() * 100) + '%';
+    h.style.animationDelay = (Math.random() * 7) + 's';
+    h.style.animationDuration = (6 + Math.random() * 4) + 's';
+    h.style.fontSize = (1.1 + Math.random() * 1.6) + 'rem';
+    hearts.appendChild(h);
+  }
+  overlay.appendChild(hearts);
+  const content = document.createElement('div');
+  content.className = 'congrats-content';
+  content.innerHTML = `<div class="congrats-icon">💍</div><h2 class="congrats-text">عقبال امضتك في كتب الكتاب</h2><button class="congrats-btn" id="ameenBtn">آمين 🤍</button>`;
+  overlay.appendChild(content);
+  document.body.appendChild(overlay);
+  if (navigator.vibrate) navigator.vibrate([30, 80, 30]);
+  document.getElementById('ameenBtn').addEventListener('click', () => {
+    if (navigator.vibrate) navigator.vibrate(20);
+    overlay.classList.add('fade-out');
+    setTimeout(() => { overlay.remove(); passwordStage = 1; renderPasswordScreen(); }, 500);
+  });
+}
+
+/* ============ Letter Rendering ============ */
+function updateProgress() {
+  const progress = $('progress');
+  if (!progress) return;
+  progress.innerHTML = '';
+  const total = config.paragraphs.length;
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('span');
+    let cls = 'dot';
+    if (i < currentIndex) cls += ' done';
+    else if (i === currentIndex) cls += ' active';
+    d.className = cls;
+    progress.appendChild(d);
+  }
+}
+
+function showParagraph(index) {
+  currentIndex = index;
+  updateProgress();
+  const content = $('content');
+  const p = config.paragraphs[index];
+  fullText = p.text || '';
+  playSong(p.song);
+  content.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = 'fade-up';
+  const paraEl = document.createElement('p');
+  paraEl.className = 'para-text';
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor';
+  cursorEl = cursor;
+  const skipBtn = document.createElement('button');
+  skipBtn.className = 'skip-btn';
+  skipBtn.textContent = '⏩ تخطي الكتابة';
+  wrap.appendChild(paraEl); wrap.appendChild(skipBtn);
+  content.appendChild(wrap);
+  typedEl = paraEl;
+  isTyping = true;
+  paraEl.appendChild(cursor);
+  startTyping();
+
+  skipBtn.addEventListener('click', () => {
+    if (!isTyping || skipBtn.disabled) return;
+    skipBtn.disabled = true;
+    clearInterval(typingTimer);
+    paraEl.textContent = fullText;
+    isTyping = false;
+    skipBtn.style.display = 'none';
+    showInputForm();
+  });
+}
+
+function startTyping() {
+  let i = 0;
+  const speed = Math.max(10, config.typingSpeed || 40);
+  typingTimer = setInterval(() => {
+    if (i < fullText.length) {
+      const char = fullText[i];
+      typedEl.insertBefore(document.createTextNode(char), cursorEl);
+      i++;
+    } else {
+      clearInterval(typingTimer);
+      isTyping = false;
+      cursorEl.style.display = 'none';
+      const skipBtn = document.querySelector('.skip-btn');
+      if (skipBtn) skipBtn.style.display = 'none';
+      showInputForm();
+    }
+  }, speed);
+}
+
+function showInputForm() {
+  if (document.querySelector('.input-form')) return;
+  const content = $('content');
+  const form = document.createElement('div');
+  form.className = 'input-form fade-up';
+  const p = config.paragraphs[currentIndex] || {};
+  const question = (p.question || '').trim();
+
+  if (question) {
+    const qBox = document.createElement('div');
+    qBox.className = 'question-box';
+    qBox.innerHTML = `<div class="question-label">💌 سؤال مني</div><div class="question-text">${escapeHtml(question)}</div>`;
+    form.appendChild(qBox);
+  } else {
+    const prompt = document.createElement('div');
+    prompt.className = 'input-prompt';
+    prompt.textContent = config.continuePrompt || 'اكتبي رسالة عشان تكملي 💕';
+    form.appendChild(prompt);
+  }
+
+  const ta = document.createElement('textarea');
+  ta.className = 'input-box';
+  ta.placeholder = config.continuePlaceholder || 'اكتبي هنا...';
+  ta.rows = 3;
+
+  const btn = document.createElement('button');
+  btn.className = 'submit-btn';
+  btn.textContent = config.continueButton || 'كملي 💕';
+
+  const err = document.createElement('div');
+  err.className = 'error-msg';
+
+  form.appendChild(ta); form.appendChild(btn); form.appendChild(err);
+  content.appendChild(form);
+
+  setTimeout(() => {
+    try { form.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch(e) {}
+    ta.focus();
+  }, 150);
+
+  btn.addEventListener('click', () => {
+    if (btn.disabled) return;
+    const text = ta.value.trim();
+    if (!text) {
+      err.textContent = config.continueEmptyError || 'اكتبي حاجة الأول 🥺';
+      err.classList.add('show');
+      ta.focus();
+      return;
+    }
+    btn.disabled = true;
+    const qForSave = question || ('💭 رد على الفقرة ' + (currentIndex + 1));
+    answers.push({ question: qForSave, answer: text });
+    if (currentIndex + 1 < config.paragraphs.length) {
+      transitionTo(() => showParagraph(currentIndex + 1));
+    } else {
+      transitionTo(showFinal);
+    }
+  });
+}
+
+function transitionTo(fn) {
+  const content = $('content');
+  content.style.opacity = '0';
+  setTimeout(() => { fn(); content.style.opacity = '1'; }, 260);
+}
+
+function showFinal() {
+  stopAudio();
+  currentIndex = config.paragraphs.length;
+  updateProgress();
+  const content = $('content');
+  content.innerHTML = '';
+  const f = config.final;
+  const box = document.createElement('div');
+  box.className = 'final-box fade-up';
+  box.innerHTML = `<div class="final-icon">💌</div><h2>${escapeHtml(f.title)}</h2><p class="input-prompt">${escapeHtml(f.prompt)}</p>`;
+
+  const ta = document.createElement('textarea');
+  ta.className = 'input-box';
+  ta.placeholder = f.placeholder;
+  ta.rows = 4;
+
+  const btn = document.createElement('button');
+  btn.className = 'submit-btn';
+  btn.textContent = f.button;
+
+  const err = document.createElement('div');
+  err.className = 'error-msg';
+
+  box.appendChild(ta); box.appendChild(btn); box.appendChild(err);
+  content.appendChild(box);
+
+  btn.addEventListener('click', () => {
+    if (btn.disabled) return;
+    const reply = ta.value.trim();
+    if (!reply) {
+      err.textContent = f.emptyError;
+      err.classList.add('show');
+      ta.focus();
+      return;
+    }
+    btn.disabled = true;
+    transitionTo(() => showFinalDone(reply));
+  });
+  setTimeout(() => ta.focus(), 100);
+}
+
+function showFinalDone(reply) {
+  const content = $('content');
+  content.innerHTML = '';
+  const f = config.final;
+  const box = document.createElement('div');
+  box.className = 'final-box fade-up';
+  box.innerHTML = `<div class="final-icon">💗</div><h2>${escapeHtml(f.thanks)}</h2>`;
+
+  const status = document.createElement('div');
+  status.className = 'email-status';
+  status.id = 'emailStatus';
+  box.appendChild(status);
+
+  if (answers.length > 0) {
+    const recap = document.createElement('div');
+    recap.className = 'answers-recap';
+    let html = '<h3>💗 إجاباتك</h3>';
+    answers.forEach(a => {
+      html += `<div class="answer-item"><div class="answer-q">${escapeHtml(a.question)}</div><div class="answer-a">${escapeHtml(a.answer)}</div></div>`;
+    });
+    recap.innerHTML = html;
+    box.appendChild(recap);
+  }
+
+  const card = document.createElement('div');
+  card.className = 'reply-card';
+  const text = document.createElement('p');
+  text.className = 'reply-text';
+  text.textContent = reply;
+  card.appendChild(text);
+
+  const actions = document.createElement('div');
+  actions.className = 'reply-actions';
+
+  const copyBtn = document.createElement('button');
+  copyBtn.textContent = '📋 انسخي رسالتك';
+  copyBtn.addEventListener('click', () => {
+    copyText(reply).then(() => { copyBtn.textContent = '✅ اتنسخت!'; setTimeout(() => copyBtn.textContent = '📋 انسخي رسالتك', 2000); }).catch(() => { copyBtn.textContent = '⚠️ اتعذر النسخ'; setTimeout(() => copyBtn.textContent = '📋 انسخي رسالتك', 2000); });
+  });
+  actions.appendChild(copyBtn);
+
+  if (config.whatsappNumber && config.whatsappNumber.trim()) {
+    const waBtn = document.createElement('button');
+    waBtn.className = 'wa-btn';
+    waBtn.textContent = '📱 أرسليها واتساب';
+    waBtn.addEventListener('click', () => {
+      const waNum = config.whatsappNumber.replace(/\D/g, '');
+      let fullText = reply;
+      if (answers.length > 0) {
+        fullText = 'إجاباتي:\n' + answers.map(a => '• ' + a.question + '\n  ' + a.answer).join('\n\n') + '\n\nرسالتي:\n' + reply;
+      }
+      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(fullText)}`, '_blank');
+    });
+    actions.appendChild(waBtn);
+  }
+
+  const againBtn = document.createElement('button');
+  againBtn.textContent = '✍️ اكتبي تاني';
+  againBtn.addEventListener('click', () => transitionTo(showFinal));
+  actions.appendChild(againBtn);
+
+  card.appendChild(actions);
+  box.appendChild(card);
+  content.appendChild(box);
+
+  sendAnswersToEmail(reply, status);
+}
+
+/* ============ Init ============ */
+renderApp();
+</script>
+</body>
+</html>
